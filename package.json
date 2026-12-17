@@ -1,7 +1,7 @@
 {
   "name": "dsh-file-explorer",
-  "version": "2.7.0-local.2",
-  "description": "Local build of dsh-file-explorer (upstream v2.6.1): adds folder drag-to-reference and a hover “@ mention” button on Files-tree rows (files and folders) on top of upstream file management/editing.",
+  "version": "2.7.0-local.3",
+  "description": "Local build of dsh-file-explorer (upstream v2.6.1): adds folder drag-to-reference and a hover “@ mention” button pinned to the right end of Files-tree rows (files and folders) on top of upstream file management/editing.",
   "type": "module",
   "main": "lib/index.js",
   "icon": "./icon.svg",

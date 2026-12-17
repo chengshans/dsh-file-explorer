@@ -1,17 +1,20 @@
 # dsh-file-explorer
 [![XERJ Corpus Hub contributor](https://hub.xerj.org/contributors/Zalpha263/badge.svg)](https://hub.xerj.org/contributors/Zalpha263)
 
-## 本地修改版（2.7.0-local.2，基于上游 v2.6.1）
+## 本地修改版（2.7.0-local.3，基于上游 v2.6.1）
 
 本机在 `~/.dsh/profiles/desktop` 下使用，改动只在 `lib/client.js`：
 
 - **文件夹也能拖进会话框**：拖动源选择器从 `li[data-files-entry="file"]` 放宽为 `li[data-files-entry]`，目录行与文件行走同一条 `@路径` 引用插入链路（拖影只取行本身，不会把展开的子行一起截进图）。
-- **悬浮「@ 提及」按钮**：鼠标停在官方目录树的文件或文件夹行上，**光标右下方**浮出 `@ 提及` 小按钮（原生 tooltip 显示该行路径）；光标在行内移动时按钮跟着光标走，光标移进按钮后位置冻结，点击即把该路径作为 `@引用` 插入当前会话输入框的光标处；贴近视口右/下边缘时自动翻到光标另一侧。与拖放共用 `InputDropBridge` 的 `insertReference`，是否相对路径仍由当前会话 cwd 决定，并沿用「光标前无空白则补空格」的规则。
+- **悬浮「@ 提及」按钮**：鼠标停在官方目录树的文件或文件夹行上，在**该行右端（行尾）固定位置**浮出 `@ 提及` 小按钮（原生 tooltip 显示该行路径）；按钮不随光标移动，固定居中贴行尾、右缘留 6px，点击即把该路径作为 `@引用` 插入当前会话输入框的光标处。与拖放共用 `InputDropBridge` 的 `insertReference`，是否相对路径仍由当前会话 cwd 决定，并沿用「光标前无空白则补空格」的规则。
   - 按钮挂在 `document.body` 上 `position:fixed` 定位，不修改官方行的 DOM；只读官方行的 `data-files-entry` / `data-files-path` / `data-files-root` 属性。
   - 滚动、缩放时跟随行；行被移除或鼠标移出目录树时隐藏。
 - 其余功能（新建/重命名/删除、复制路径、编辑页、右键菜单）与上游一致。
+- 修复本地改版遗漏的两个标识符：补上模块作用域的 `inputBridges` 登记表与 `activeInputBridge()`（此前 `conversation.input.overlay` 槽会因 `ReferenceError: inputBridges is not defined` 整体崩溃，悬浮「@ 提及」也取不到输入框桥）。
 
-安装方式：源码在本目录，profile `package.json` 依赖为 `link:` 指向本目录；`node_modules/dsh-file-explorer` 是实体文件副本（宿主 `lib/index.js` 要 import `@deepseek-ai/dsh-typert-protocol`，符号链接会按 realpath 解析而找不到 peer，所以不放 junction）。改了 `lib/client.js` 后同步复制到 `node_modules/dsh-file-explorer/lib/client.js`，重启 DSH 生效。
+安装方式：源码在本目录，profile `package.json` 依赖为 `"dsh-file-explorer": "link:C:/Users/seven/Documents/deepseek-harness/default-workspace/plugins/dsh-file-explorer"`，`node_modules/dsh-file-explorer` 由 pnpm 生成、是指向本目录的符号链接（不再手工放实体副本：手工副本会被下一次 `pnpm install` 判成「无安装记录」移进 `node_modules/.ignored`，再重装为链接）。因此改 `lib/client.js` 即改即生效，不需要再复制：客户端部分刷新页面（或重新打开插件页）即取新 bundle；宿主行在插件页拨一次该插件开关（或重启 DSH）后重载。
+
+宿主依赖：`@deepseek-ai/dsh-typert-protocol` 必须解析到与当前 DSH 同代的版本。若 profile 的 `node_modules/@deepseek-ai/dsh-typert-protocol` 被其他插件的传递依赖（如 `dsh-session-relocator@0.3.0` 锁的 `0.2.2-rc.5`）占坑，本插件加载时会报 `cannot get property "root" without inject`。修法：在 profile 的 `pnpm-workspace.yaml` 加 `overrides: { "@deepseek-ai/dsh-typert-protocol": "0.3.0-rc.3" }` 后 `pnpm install`（pnpm v11 不读 `package.json` 里的 `pnpm.overrides`）。
 
 ---
 
