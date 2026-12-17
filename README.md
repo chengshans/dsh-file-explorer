@@ -1,6 +1,20 @@
 # dsh-file-explorer
 [![XERJ Corpus Hub contributor](https://hub.xerj.org/contributors/Zalpha263/badge.svg)](https://hub.xerj.org/contributors/Zalpha263)
 
+## 本地修改版（2.7.0-local.2，基于上游 v2.6.1）
+
+本机在 `~/.dsh/profiles/desktop` 下使用，改动只在 `lib/client.js`：
+
+- **文件夹也能拖进会话框**：拖动源选择器从 `li[data-files-entry="file"]` 放宽为 `li[data-files-entry]`，目录行与文件行走同一条 `@路径` 引用插入链路（拖影只取行本身，不会把展开的子行一起截进图）。
+- **悬浮「@ 提及」按钮**：鼠标停在官方目录树的文件或文件夹行上，**光标右下方**浮出 `@ 提及` 小按钮（原生 tooltip 显示该行路径）；光标在行内移动时按钮跟着光标走，光标移进按钮后位置冻结，点击即把该路径作为 `@引用` 插入当前会话输入框的光标处；贴近视口右/下边缘时自动翻到光标另一侧。与拖放共用 `InputDropBridge` 的 `insertReference`，是否相对路径仍由当前会话 cwd 决定，并沿用「光标前无空白则补空格」的规则。
+  - 按钮挂在 `document.body` 上 `position:fixed` 定位，不修改官方行的 DOM；只读官方行的 `data-files-entry` / `data-files-path` / `data-files-root` 属性。
+  - 滚动、缩放时跟随行；行被移除或鼠标移出目录树时隐藏。
+- 其余功能（新建/重命名/删除、复制路径、编辑页、右键菜单）与上游一致。
+
+安装方式：源码在本目录，profile `package.json` 依赖为 `link:` 指向本目录；`node_modules/dsh-file-explorer` 是实体文件副本（宿主 `lib/index.js` 要 import `@deepseek-ai/dsh-typert-protocol`，符号链接会按 realpath 解析而找不到 peer，所以不放 junction）。改了 `lib/client.js` 后同步复制到 `node_modules/dsh-file-explorer/lib/client.js`，重启 DSH 生效。
+
+---
+
 DSH Web 界面右侧栏「文件」页的**文件管理与编辑器**（v2.5.0）：在宿主文件页的浏览/预览之上补上新建、重命名、删除文件/文件夹、绝对/相对路径复制，以及把文件拖进会话框的 @路径引用；同时保留 v2.1 的编辑页。官方文件 API 明确不提供变更操作（@deepseek-ai/dsh-api-workspace-files："The service exposes no mutation operation."），所以所有写操作由本插件 Host 承担，并仍受会话工作区与沙箱约束。
 
 ## 能做什么
